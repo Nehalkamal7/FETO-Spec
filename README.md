@@ -23,5 +23,10 @@
 
 ![FETO-Spec v1.1 Odoo and Jira Payload Modal](docs/screenshot-push.png)
 
-## Run Locally (Zero Dependencies)
-Simply open `index.html` in any modern browser — no Node.js, Python, or database required.
+## Run Locally (Python CLI + Zero-Dependency Web UI)
+- **Web UI (AR RTL / EN LTR):** Open `index.html` in any browser (or use the live GitHub Pages link above). Click **`عربي`** to switch to full Arabic RTL mode.
+- **Python CLI:**
+  ```bash
+  python feto_spec.py --project "بوابة الشحنات" --text "- تتبع الشحنات لحظياً" --format odoo
+  pytest -q
+  ```

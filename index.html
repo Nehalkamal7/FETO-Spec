@@ -71,7 +71,7 @@
     .tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
     pre.out {
       background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 8px;
-      padding: 14px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; line-height: 1.6;
+      padding: 14px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; line-height: 1.6; direction: ltr; text-align: left; unicode-bidi: plaintext;
       max-height: 410px; overflow-y: auto;
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -90,6 +90,7 @@
     </div>
     <div class="row">
       <span class="pill" id="statusPill">Ready · Offline</span>
+      <button id="uiLangBtn" type="button">عربي</button>
       <button id="themeBtn" type="button">Dark</button>
     </div>
   </header>
@@ -516,6 +517,57 @@ $('downloadPayloadBtn').addEventListener('click', () => {
   a.download = `feto-spec-${pushTarget}-payload.json`;
   a.click();
   URL.revokeObjectURL(url);
+});
+
+// Bilingual Arabic (RTL) / English (LTR) switcher
+const SPEC_I18N = {
+  en: {
+    dir: 'ltr', btn: 'عربي', notesHdr: 'Raw Client Notes / Requirements',
+    sampleBtn: 'Load Sample Brief', clearBtn: 'Clear',
+    localBtn: 'Generate Locally (Free · No Key)', aiBtn: 'Generate with Gemini 2.5',
+    pushBtn: 'Push Odoo / Jira', copyBtn: 'Copy MD', csvBtn: 'Export CSV',
+    voiceBtn: '🎤 Voice Note', proj: 'Regional Delivery Tracking Portal',
+    notes: null
+  },
+  ar: {
+    dir: 'rtl', btn: 'EN', notesHdr: 'ملاحظات العميل / المتطلبات (عربي أو إنجليزي)',
+    sampleBtn: 'مثال عربي', clearBtn: 'مسح',
+    localBtn: 'توليد محلي (مجاني بدون مفتاح)', aiBtn: 'توليد بـ Gemini 2.5',
+    pushBtn: 'تصدير Odoo / Jira', copyBtn: 'نسخ MD', csvBtn: 'تصدير CSV',
+    voiceBtn: '🎤 ملاحظة صوتية', proj: 'بوابة متابعة الشحنات والطلبات',
+    notes: `العميل يحتاج نظام متابعة شحنات وخدمة عملاء للشحنات الإقليمية.
+- تمكين العملاء من تتبع الشحنة لحظياً برقم الطلب أو رقم الموبايل.
+- لوحة تحكم لفريق العمليات لتحديث حالة التوصيل وتعيين السائقين.
+- تصدير تقارير KPIs والفواتير الشهرية بصيغة Excel/CSV للمالية.
+- إرسال تنبيه تلقائي على Slack أو WhatsApp عند تأخر الشحنة أكثر من ساعتين.
+- دعم كامل للغتين العربية (RTL) والإنجليزية (LTR) على الموبايل والويب.`
+  }
+};
+let specUiLang = 'en';
+$('uiLangBtn').addEventListener('click', () => {
+  specUiLang = specUiLang === 'en' ? 'ar' : 'en';
+  const t = SPEC_I18N[specUiLang];
+  document.documentElement.lang = specUiLang;
+  document.documentElement.dir = t.dir;
+  $('uiLangBtn').textContent = t.btn;
+  document.querySelector('.grid .card .card-head h2').textContent = t.notesHdr;
+  $('sampleBtn').textContent = t.sampleBtn;
+  $('clearBtn').textContent = t.clearBtn;
+  $('localGenBtn').textContent = t.localBtn;
+  $('aiGenBtn').textContent = t.aiBtn;
+  $('pushModalBtn').textContent = t.pushBtn;
+  $('copyBtn').textContent = t.copyBtn;
+  $('csvBtn').textContent = t.csvBtn;
+  $('voiceBtn').textContent = t.voiceBtn;
+  if (specUiLang === 'ar') {
+    $('voiceLang').value = 'ar-EG';
+    $('projectName').value = t.proj;
+    $('notesInput').value = t.notes;
+    specData = buildLocalSpec(t.proj, t.notes);
+    renderOutput();
+  } else {
+    $('voiceLang').value = 'en-US';
+  }
 });
 </script>
 </body>
