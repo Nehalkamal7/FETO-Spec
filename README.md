@@ -1,5 +1,6 @@
 # FETO-Spec — Client Brief → PRD, User Stories & Sprint Tasks
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-111113?style=flat-square)](https://nehalkamal7.github.io/FETO-Spec/)
 > **Part of the FETO Ecosystem** — *Fast execution · Engineered foundations · Turnkey delivery · Orchestrated workflows*
 
 **FETO-Spec** is a zero-cost, zero-server Technical PM utility that turns messy client notes or WhatsApp messages into:
