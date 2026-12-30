@@ -12,10 +12,15 @@
 ![FETO-Spec Preview](docs/screenshot.png)
 
 ## Features
+- **Voice Note Dictation (EN / AR):** Built-in browser `SpeechRecognition` button to dictate client briefs directly in English or Arabic — zero server, zero cost.
 - **100% Free Local Mode (No API Key):** Runs completely offline in your browser with instant deterministic parsing.
 - **Optional Gemini 2.5 Flash Mode:** Bring your own free-tier Gemini API key (stored only in browser `localStorage`) for deeper AI synthesis.
-- **Direct Export:** One-click **Copy Markdown** and **Export CSV** ready for import into Odoo, Jira, or `pmfetoai`.
+- **Odoo JSON-RPC & Jira REST v3 Payload Export:** One-click modal generates ready-to-send JSON payloads for Odoo `project.task` and Jira backlogs (plus **Copy Markdown** and **Export CSV** for `pmfetoai`).
 - **Minimalist Monochrome Light & Dark UI:** Matches the `pmfetoai` desktop design system.
+
+## Push Modal (v1.1)
+
+![FETO-Spec v1.1 Odoo and Jira Payload Modal](docs/screenshot-push.png)
 
 ## Run Locally (Zero Dependencies)
 Simply open `index.html` in any modern browser — no Node.js, Python, or database required.

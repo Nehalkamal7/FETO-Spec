@@ -113,6 +113,11 @@
         <div class="card-body">
           <textarea id="notesInput" placeholder="Paste WhatsApp notes, meeting bullets, or client brief…&#10;&#10;Example:&#10;- Customers need to track orders live on mobile&#10;- Admin dashboard should export monthly Excel invoices&#10;- Send Slack alert when delivery is delayed over 2 hours"></textarea>
           <div class="row">
+            <button id="voiceBtn" type="button" title="Dictate client notes using browser microphone">🎤 Voice Note</button>
+            <select id="voiceLang" style="padding:6px 8px;font-size:12px;">
+              <option value="en-US">EN</option>
+              <option value="ar-EG">AR (مصر)</option>
+            </select>
             <button id="sampleBtn" type="button">Load Sample Brief</button>
             <button id="clearBtn" type="button">Clear</button>
           </div>
@@ -134,6 +139,7 @@
           <div class="row">
             <button id="copyBtn" type="button">Copy MD</button>
             <button id="csvBtn" type="button">Export CSV</button>
+            <button id="pushModalBtn" type="button">Push Odoo / Jira</button>
           </div>
         </div>
         <div class="card-body" id="outputArea">
@@ -142,6 +148,26 @@
       </div>
     </div>
   </main>
+
+  <!-- Odoo / Jira Push & Payload Export Modal -->
+  <div id="pushModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="width:100%;max-width:680px;max-height:88vh;overflow-y:auto;">
+      <div class="card-head">
+        <h2>Export / Push Tasks to Odoo or Jira</h2>
+        <button id="closePushBtn" type="button">Close</button>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <button id="targetOdooBtn" class="tab active" type="button">Odoo (JSON-RPC)</button>
+          <button id="targetJiraBtn" class="tab" type="button">Jira (REST v3)</button>
+          <button id="copyPayloadBtn" type="button" style="margin-left:auto;">Copy Payload</button>
+          <button id="downloadPayloadBtn" class="primary" type="button">Download JSON</button>
+        </div>
+        <p class="meta">Zero-backend integration: copy the ready-to-send payload or download JSON to push directly into your Odoo <code>project.task</code> or Jira backlog (no credentials ever leave your browser).</p>
+        <pre class="out" id="pushPayloadPreview" style="max-height:360px;"></pre>
+      </div>
+    </div>
+  </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -366,6 +392,128 @@ $('csvBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = url;
   a.download = `feto-spec-tasks.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// Voice Note Dictation (Free native Web Speech API — EN & AR)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let recording = false;
+
+$('voiceBtn').addEventListener('click', () => {
+  if (!SpeechRecognition) {
+    $('statusPill').textContent = 'Voice not supported in this browser';
+    return;
+  }
+  if (recording && recognition) {
+    recognition.stop();
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = $('voiceLang').value;
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    recording = true;
+    $('voiceBtn').textContent = '⏹ Stop';
+    $('statusPill').textContent = 'Listening…';
+  };
+  recognition.onresult = (event) => {
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        const chunk = event.results[i][0].transcript.trim();
+        if (chunk) $('notesInput').value += ($('notesInput').value ? '\n- ' : '- ') + chunk;
+      }
+    }
+  };
+  recognition.onerror = (e) => {
+    $('statusPill').textContent = `Voice error: ${e.error}`;
+  };
+  recognition.onend = () => {
+    recording = false;
+    $('voiceBtn').textContent = '🎤 Voice Note';
+    if ($('statusPill').textContent === 'Listening…') $('statusPill').textContent = 'Ready · Offline';
+  };
+  recognition.start();
+});
+
+// Odoo JSON-RPC / Jira REST v3 Payload Generator Modal
+let pushTarget = 'odoo';
+function buildOdooPayload() {
+  const tasks = specData?.tasks || [];
+  return {
+    jsonrpc: "2.0",
+    method: "call",
+    params: {
+      service: "object",
+      method: "execute_kw",
+      args: ["<ODOO_DB>", "<UID>", "<API_KEY>", "project.task", "create", [
+        tasks.map(t => ({
+          name: `[${t.id}] ${t.title}`,
+          description: `Project: ${specData?.project || ''}\nArea: ${t.area}\nEstimate: ${t.estimate}`,
+          priority: t.priority === 'High' ? '1' : '0'
+        }))
+      ]]
+    }
+  };
+}
+function buildJiraPayload() {
+  const tasks = specData?.tasks || [];
+  return {
+    issueUpdates: tasks.map(t => ({
+      fields: {
+        project: { key: "<JIRA_PROJECT_KEY>" },
+        summary: `[${t.id}] ${t.title}`,
+        issuetype: { name: "Task" },
+        priority: { name: t.priority === 'High' ? 'High' : 'Medium' },
+        labels: ["feto-spec", t.area.toLowerCase()],
+        description: {
+          type: "doc",
+          version: 1,
+          content: [{ type: "paragraph", content: [{ type: "text", text: `Project: ${specData?.project || ''} · Estimate: ${t.estimate}` }] }]
+        }
+      }
+    }))
+  };
+}
+function renderPushPreview() {
+  const payload = pushTarget === 'odoo' ? buildOdooPayload() : buildJiraPayload();
+  $('pushPayloadPreview').textContent = JSON.stringify(payload, null, 2);
+}
+$('pushModalBtn').addEventListener('click', () => {
+  if (!specData?.tasks?.length) {
+    $('notesInput').value = $('notesInput').value.trim() || SAMPLE_NOTES;
+    specData = buildLocalSpec($('projectName').value.trim(), $('notesInput').value.trim());
+    renderOutput();
+  }
+  renderPushPreview();
+  $('pushModal').style.display = 'flex';
+});
+$('closePushBtn').addEventListener('click', () => { $('pushModal').style.display = 'none'; });
+$('pushModal').addEventListener('click', (e) => { if (e.target === $('pushModal')) $('pushModal').style.display = 'none'; });
+$('targetOdooBtn').addEventListener('click', () => {
+  pushTarget = 'odoo';
+  $('targetOdooBtn').classList.add('active');
+  $('targetJiraBtn').classList.remove('active');
+  renderPushPreview();
+});
+$('targetJiraBtn').addEventListener('click', () => {
+  pushTarget = 'jira';
+  $('targetJiraBtn').classList.add('active');
+  $('targetOdooBtn').classList.remove('active');
+  renderPushPreview();
+});
+$('copyPayloadBtn').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('pushPayloadPreview').textContent).catch(() => {});
+  $('statusPill').textContent = `Copied ${pushTarget.toUpperCase()} payload`;
+});
+$('downloadPayloadBtn').addEventListener('click', () => {
+  const blob = new Blob([$('pushPayloadPreview').textContent], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `feto-spec-${pushTarget}-payload.json`;
   a.click();
   URL.revokeObjectURL(url);
 });
