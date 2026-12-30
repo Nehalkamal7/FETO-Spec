@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FETO-Spec — AI PRD, User Stories & Sprint Task Generator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f7f7f8;
+      --ink: #111113;
+      --muted: #52525b;
+      --subtle: #787882;
+      --line: #e4e4e7;
+      --line-strong: #cacad1;
+      --accent: #18181b;
+      --accent-fg: #fafafa;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .dark {
+      --bg: #0b0b0c;
+      --bg-subtle: #121214;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --line: #27272a;
+      --line-strong: #3f3f46;
+      --accent: #f4f4f5;
+      --accent-fg: #0f0f10;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg-subtle); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+    .mark {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-fg);
+      display: grid; grid-template-columns: 7px 7px; gap: 3px; place-content: center;
+    }
+    .sq { width: 7px; height: 7px; border-radius: 1.5px; background: currentColor; }
+    .sq.dim { opacity: 0.35; }
+    .pill { border: 1px solid var(--line); background: var(--bg-subtle); color: var(--muted); font-size: 11px; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); }
+    main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+    .card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+    .config { padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .config label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, textarea, select {
+      background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 11px; font-size: 13px; font-family: var(--font); outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--line-strong); }
+    .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .card-head h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    textarea { width: 100%; min-height: 280px; resize: vertical; line-height: 1.55; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--bg-subtle); border-color: var(--line-strong); }
+    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    button.primary:hover { opacity: 0.9; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    pre.out {
+      background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 8px;
+      padding: 14px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; line-height: 1.6;
+      max-height: 410px; overflow-y: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--bg-subtle); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .empty { color: var(--subtle); font-size: 13px; text-align: center; padding: 48px 16px; }
+    .meta { font-size: 11px; color: var(--subtle); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="mark"><span class="sq"></span><span class="sq dim"></span><span class="sq dim"></span><span class="sq"></span></span>
+      <span>FETO-Spec</span>
+      <span class="pill">PRD → Stories → Jira / Odoo Tasks</span>
+    </div>
+    <div class="row">
+      <span class="pill" id="statusPill">Ready · Offline</span>
+      <button id="themeBtn" type="button">Dark</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card config">
+      <label for="projectName">Project</label>
+      <input id="projectName" type="text" placeholder="e.g., Client Portal v2" style="width:200px;" />
+      <label for="apiKey">Optional Gemini Key</label>
+      <input id="apiKey" type="password" placeholder="AIzaSy... (leave blank for instant free local mode)" style="flex:1;min-width:240px;font-family:var(--mono);font-size:12px;" />
+      <button id="saveKeyBtn" type="button">Save Key</button>
+      <span class="meta">Stored in localStorage only</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Raw Client Notes / Requirements</h2>
+          <span class="pill">Zero Cost</span>
+        </div>
+        <div class="card-body">
+          <textarea id="notesInput" placeholder="Paste WhatsApp notes, meeting bullets, or client brief…&#10;&#10;Example:&#10;- Customers need to track orders live on mobile&#10;- Admin dashboard should export monthly Excel invoices&#10;- Send Slack alert when delivery is delayed over 2 hours"></textarea>
+          <div class="row">
+            <button id="sampleBtn" type="button">Load Sample Brief</button>
+            <button id="clearBtn" type="button">Clear</button>
+          </div>
+          <div class="row">
+            <button id="localGenBtn" type="button" style="flex:1;">Generate Locally (Free · No Key)</button>
+            <button id="aiGenBtn" class="primary" type="button" style="flex:1;">Generate with Gemini 2.5</button>
+          </div>
+          <p class="meta">Part of the <strong>FETO</strong> suite — Fast, Engineered, Turnkey, Orchestrated. Exports cleanly to <strong>Odoo</strong>, <strong>Jira</strong>, and <strong>pmfetoai</strong>.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="tabs">
+            <button class="tab active" data-tab="prd" type="button">PRD</button>
+            <button class="tab" data-tab="stories" type="button">User Stories</button>
+            <button class="tab" data-tab="tasks" type="button">Sprint Tasks</button>
+          </div>
+          <div class="row">
+            <button id="copyBtn" type="button">Copy MD</button>
+            <button id="csvBtn" type="button">Export CSV</button>
+          </div>
+        </div>
+        <div class="card-body" id="outputArea">
+          <div class="empty">Paste client notes and generate your PRD, User Stories, and Sprint Tasks.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const SAMPLE_NOTES = `Client wants an automated order tracking & support portal for regional deliveries.
+- Customers must be able to track shipments in real time using their order ID or phone number.
+- Operations admins need a web dashboard to update delivery status and assign drivers.
+- Export monthly delivery KPIs and invoices to Excel/CSV for finance.
+- Send automated Slack or WhatsApp alert whenever a shipment is delayed more than 2 hours.
+- Support both Arabic (RTL) and English (LTR) interfaces across mobile and desktop.`;
+
+let specData = null;
+let activeTab = 'prd';
+
+window.addEventListener('DOMContentLoaded', () => {
+  const k = localStorage.getItem('feto_spec_gemini_key');
+  if (k) $('apiKey').value = k;
+  if (localStorage.getItem('feto_spec_theme') === 'dark') {
+    document.documentElement.classList.add('dark');
+    $('themeBtn').textContent = 'Light';
+  }
+});
+
+$('themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  $('themeBtn').textContent = dark ? 'Light' : 'Dark';
+  localStorage.setItem('feto_spec_theme', dark ? 'dark' : 'light');
+});
+
+$('saveKeyBtn').addEventListener('click', () => {
+  const v = $('apiKey').value.trim();
+  if (v) localStorage.setItem('feto_spec_gemini_key', v);
+  else localStorage.removeItem('feto_spec_gemini_key');
+  $('statusPill').textContent = v ? 'Key Saved' : 'Key Cleared';
+});
+
+$('sampleBtn').addEventListener('click', () => {
+  $('projectName').value = 'Regional Delivery Tracking Portal';
+  $('notesInput').value = SAMPLE_NOTES;
+});
+
+$('clearBtn').addEventListener('click', () => {
+  $('notesInput').value = '';
+  specData = null;
+  $('outputArea').innerHTML = '<div class="empty">Cleared. Paste client notes to start.</div>';
+  $('statusPill').textContent = 'Ready · Offline';
+});
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function inferRole(line) {
+  if (/admin|ops|manager|dashboard|finance/i.test(line)) return 'operations admin';
+  if (/customer|user|client|buyer/i.test(line)) return 'customer';
+  if (/driver|agent|staff/i.test(line)) return 'field driver';
+  return 'team member';
+}
+
+function inferPriority(line) {
+  if (/must|critical|real[- ]time|security|alert|delay|payment/i.test(line)) return 'High';
+  if (/export|report|arabic|rtl|dashboard/i.test(line)) return 'Medium';
+  return 'Medium';
+}
+
+function buildLocalSpec(project, notes) {
+  const lines = notes
+    .split(/\n+/)
+    .map(l => l.replace(/^[-*•\d.)\s]+/, '').trim())
+    .filter(l => l.length > 8);
+
+  const reqs = lines.length ? lines : ['Deliver core workflow requested in client brief.'];
+  const summary = reqs[0];
+  const stories = reqs.map((r, i) => {
+    const role = inferRole(r);
+    const cleaned = r.replace(/\.$/, '');
+    return {
+      id: `US-${String(i + 1).padStart(2, '0')}`,
+      role,
+      story: `As a ${role}, I want to ${cleaned.charAt(0).toLowerCase() + cleaned.slice(1)}, so that workflows stay fast, reliable, and traceable.`,
+      criteria: [
+        `Given a valid ${role} session, when the feature is triggered, then the expected outcome completes without errors.`,
+        `Given invalid or missing input, when submitted, then a clear validation message is shown.`,
+      ],
+    };
+  });
+
+  const tasks = reqs.flatMap((r, i) => {
+    const prio = inferPriority(r);
+    const cleanLine = r.replace(/\.$/, '').trim();
+    const shortTitle = cleanLine.length <= 92 ? cleanLine : cleanLine.slice(0, 92).replace(/\s+\S*$/, '') + '…';
+    return [
+      { id: `T-${i * 2 + 1}`, title: `Design & implement: ${shortTitle}`, area: /api|export|alert|track/i.test(r) ? 'Backend' : 'Frontend', priority: prio, estimate: '1d', status: 'todo' },
+      { id: `T-${i * 2 + 2}`, title: `QA verify & document: ${shortTitle}`, area: 'QA', priority: 'Medium', estimate: '0.5d', status: 'todo' },
+    ];
+  });
+
+  return {
+    project: project || 'Untitled Initiative',
+    prd: `# PRD — ${project || 'Untitled Initiative'}
+
+## 1. Problem Statement
+${summary}
+
+## 2. Goals & Scope
+${reqs.map(r => `- ${r}`).join('\n')}
+
+## 3. Non-Goals (v1)
+- Avoid unrequested third-party paid SaaS dependencies; prefer free-tier or local-first options.
+- Defer advanced analytics until core v1 acceptance criteria pass QA.
+
+## 4. Success Metrics
+- 100% of High-priority user stories pass automated/manual QA acceptance criteria.
+- Zero critical regressions at release handoff.`,
+    stories,
+    tasks,
+  };
+}
+
+function renderOutput() {
+  if (!specData) return;
+  const area = $('outputArea');
+  if (activeTab === 'prd') {
+    area.innerHTML = `<pre class="out">${escapeHtml(specData.prd)}</pre>`;
+  } else if (activeTab === 'stories') {
+    const md = specData.stories.map(s => `### ${s.id} (${s.role})\n${s.story}\n${s.criteria.map(c => `- [ ] ${c}`).join('\n')}`).join('\n\n');
+    area.innerHTML = `<pre class="out">${escapeHtml(md)}</pre>`;
+  } else {
+    area.innerHTML = `
+      <div style="overflow-x:auto;max-height:410px;border:1px solid var(--line);border-radius:8px;">
+        <table>
+          <thead><tr><th>ID</th><th>Task Title</th><th>Area</th><th>Priority</th><th>Est.</th></tr></thead>
+          <tbody>
+            ${specData.tasks.map(t => `
+              <tr>
+                <td style="font-family:var(--mono);color:var(--subtle);white-space:nowrap;">${escapeHtml(t.id)}</td>
+                <td>${escapeHtml(t.title)}</td>
+                <td><span class="pill">${escapeHtml(t.area)}</span></td>
+                <td>${escapeHtml(t.priority)}</td>
+                <td style="font-family:var(--mono);">${escapeHtml(t.estimate)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    renderOutput();
+  });
+});
+
+$('localGenBtn').addEventListener('click', () => {
+  const notes = $('notesInput').value.trim();
+  if (!notes) {
+    $('notesInput').value = SAMPLE_NOTES;
+  }
+  specData = buildLocalSpec($('projectName').value.trim(), $('notesInput').value.trim());
+  $('statusPill').textContent = `Generated · ${specData.tasks.length} tasks (Local)`;
+  renderOutput();
+});
+
+$('aiGenBtn').addEventListener('click', async () => {
+  const notes = $('notesInput').value.trim();
+  const key = $('apiKey').value.trim() || localStorage.getItem('feto_spec_gemini_key');
+  if (!notes) return alert('Paste client notes first.');
+  if (!key) return alert('Enter a Gemini API key or click "Generate Locally (Free · No Key)".');
+
+  $('statusPill').textContent = 'Generating via Gemini…';
+  const prompt = `You are a Principal Technical PM. Convert the client brief into strictly valid JSON (no markdown fences) with keys:
+- "project": string
+- "prd": markdown string (Problem, Goals, Non-Goals, Success Metrics)
+- "stories": array of { "id": "US-01", "role": string, "story": string, "criteria": [string] }
+- "tasks": array of { "id": "T-1", "title": string, "area": "Frontend"|"Backend"|"QA"|"DevOps", "priority": "High"|"Medium"|"Low", "estimate": string, "status": "todo" }
+
+Project: ${$('projectName').value.trim() || 'New Project'}
+Brief:\n${notes}`;
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    specData = JSON.parse(cleaned);
+    $('statusPill').textContent = `Generated · ${specData.tasks?.length || 0} tasks (Gemini)`;
+    renderOutput();
+  } catch (err) {
+    $('statusPill').textContent = 'AI Error';
+    $('outputArea').innerHTML = `<div class="empty" style="color:#dc2626;">${escapeHtml(err.message)}</div>`;
+  }
+});
+
+$('copyBtn').addEventListener('click', async () => {
+  if (!specData) return;
+  const full = `${specData.prd}\n\n## User Stories\n${specData.stories.map(s => `- **${s.id}**: ${s.story}\n${s.criteria.map(c => `  - [ ] ${c}`).join('\n')}`).join('\n')}\n\n## Sprint Tasks\n${specData.tasks.map(t => `- [${t.id}] (${t.area} · ${t.priority} · ${t.estimate}) ${t.title}`).join('\n')}`;
+  await navigator.clipboard.writeText(full).catch(() => {});
+  $('statusPill').textContent = 'Copied Markdown';
+});
+
+$('csvBtn').addEventListener('click', () => {
+  if (!specData?.tasks?.length) return;
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [
+    ['ID', 'Title', 'Area', 'Priority', 'Estimate', 'Status', 'Project'].map(esc).join(','),
+    ...specData.tasks.map(t => [t.id, t.title, t.area, t.priority, t.estimate, t.status || 'todo', specData.project].map(esc).join(','))
+  ].join('\n');
+  const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `feto-spec-tasks.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
