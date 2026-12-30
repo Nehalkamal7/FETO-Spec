@@ -1,574 +1,495 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FETO-Spec — AI PRD, User Stories & Sprint Task Generator</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --bg-subtle: #f7f7f8;
-      --ink: #111113;
-      --muted: #52525b;
-      --subtle: #787882;
-      --line: #e4e4e7;
-      --line-strong: #cacad1;
-      --accent: #18181b;
-      --accent-fg: #fafafa;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    .dark {
-      --bg: #0b0b0c;
-      --bg-subtle: #121214;
-      --ink: #f4f4f5;
-      --muted: #a1a1aa;
-      --subtle: #71717a;
-      --line: #27272a;
-      --line-strong: #3f3f46;
-      --accent: #f4f4f5;
-      --accent-fg: #0f0f10;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg-subtle); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5; }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--bg); border-bottom: 1px solid var(--line);
-      padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
-    .mark {
-      width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-fg);
-      display: grid; grid-template-columns: 7px 7px; gap: 3px; place-content: center;
-    }
-    .sq { width: 7px; height: 7px; border-radius: 1.5px; background: currentColor; }
-    .sq.dim { opacity: 0.35; }
-    .pill { border: 1px solid var(--line); background: var(--bg-subtle); color: var(--muted); font-size: 11px; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); }
-    main { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
-    .card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
-    .config { padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .config label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    input, textarea, select {
-      background: var(--bg); color: var(--ink); border: 1px solid var(--line);
-      border-radius: 8px; padding: 8px 11px; font-size: 13px; font-family: var(--font); outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--line-strong); }
-    .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-    .card-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .card-head h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    textarea { width: 100%; min-height: 280px; resize: vertical; line-height: 1.55; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button {
-      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-      border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
-    button:hover { background: var(--bg-subtle); border-color: var(--line-strong); }
-    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    button.primary:hover { opacity: 0.9; }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-    pre.out {
-      background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 8px;
-      padding: 14px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; line-height: 1.6; direction: ltr; text-align: left; unicode-bidi: plaintext;
-      max-height: 410px; overflow-y: auto;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-    th { background: var(--bg-subtle); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .empty { color: var(--subtle); font-size: 13px; text-align: center; padding: 48px 16px; }
-    .meta { font-size: 11px; color: var(--subtle); }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FETO-Spec | حوّل كلام العميل لمهام جاهزة</title>
+<style>
+:root{
+  --bg:#f6f6f7;--card:#fff;--fg:#141416;--mut:#5b5b63;--bd:#e5e5e8;
+  --soft:#f1f1f3;--acc:#141416;--acc-fg:#fff;
+  --hi:#991b1b;--hi-bg:#fef2f2;--md:#92400e;--md-bg:#fffbeb;--lo:#166534;--lo-bg:#f0fdf4;
+}
+html.dark{
+  --bg:#0e0e11;--card:#16161a;--fg:#f4f4f5;--mut:#a1a1aa;--bd:#27272d;
+  --soft:#1e1e24;--acc:#f4f4f5;--acc-fg:#111114;
+  --hi:#fca5a5;--hi-bg:#450a0a;--md:#fcd34d;--md-bg:#422006;--lo:#86efac;--lo-bg:#052e16;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI","Cairo","Tahoma",sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1140px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--acc);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:7px;flex-shrink:0}
+.logo i{background:var(--acc-fg);border-radius:2px;display:block}
+.brand h1{font-size:17px;margin:0;font-weight:700}
+.brand small{display:block;font-size:12px;color:var(--mut)}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+button,input,select,textarea{font-family:inherit;font-size:13.5px;color:var(--fg)}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:9px;padding:7px 12px;font-weight:600;white-space:nowrap}
+button:hover{background:var(--soft)}
+button.primary{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button.ghost{border-color:transparent;background:transparent;color:var(--mut);padding:4px 8px;font-size:12.5px}
+button.ghost:hover{background:var(--soft);color:var(--fg)}
+button.tab.active{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button.rec{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+input[type=text],input[type=password],textarea,select{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:9px;padding:9px 11px;outline:none}
+textarea{min-height:200px;resize:vertical;line-height:1.7}
+.grid{display:grid;grid-template-columns:390px 1fr;gap:14px;align-items:start}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px}
+.card-title{font-size:13px;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:var(--mut);font-size:12px}
+.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:start;vertical-align:middle}
+th{background:var(--bg);color:var(--mut);font-size:11.5px;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.td-input{width:100%;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:6px;font-size:13px}
+.td-input:focus{border-color:var(--bd);background:var(--bg)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bd);background:var(--bg)}
+.prio-sel{padding:4px 6px;border-radius:7px;font-size:12px;width:auto}
+
+pre{margin:0;white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:13px;font-family:Consolas,monospace;font-size:12.5px;line-height:1.65;max-height:430px;overflow:auto;unicode-bidi:plaintext;text-align:start}
+pre.ltr{direction:ltr;text-align:left;unicode-bidi:normal}
+.story{border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:11px 13px;margin-bottom:9px}
+.story strong{font-size:13.5px}
+.story ul{margin:6px 0 0;padding-inline-start:20px;font-size:12.5px;color:var(--mut)}
+
+details{margin-top:12px;border:1px solid var(--bd);border-radius:10px;padding:9px 12px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--mut)}
+.modal-bg{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:680px;max-height:88vh;overflow:auto;padding:16px}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
+footer a{color:var(--fg);text-decoration:none;font-weight:600}
+</style>
 </head>
 <body>
+<div class="wrap">
   <header>
     <div class="brand">
-      <span class="mark"><span class="sq"></span><span class="sq dim"></span><span class="sq dim"></span><span class="sq"></span></span>
-      <span>FETO-Spec</span>
-      <span class="pill">PRD → Stories → Jira / Odoo Tasks</span>
+      <div class="logo"><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1>FETO-Spec</h1>
+        <small id="tSub">حوّل رسالة العميل أو ملاحظات الاجتماع لمتطلبات ومهام جاهزة لـ Odoo وJira</small>
+      </div>
     </div>
     <div class="row">
-      <span class="pill" id="statusPill">Ready · Offline</span>
-      <button id="uiLangBtn" type="button">عربي</button>
-      <button id="themeBtn" type="button">Dark</button>
+      <button id="langBtn" type="button">EN</button>
+      <button id="themeBtn" type="button">داكن</button>
     </div>
   </header>
 
-  <main>
-    <div class="card config">
-      <label for="projectName">Project</label>
-      <input id="projectName" type="text" placeholder="e.g., Client Portal v2" style="width:200px;" />
-      <label for="apiKey">Optional Gemini Key</label>
-      <input id="apiKey" type="password" placeholder="AIzaSy... (leave blank for instant free local mode)" style="flex:1;min-width:240px;font-family:var(--mono);font-size:12px;" />
-      <button id="saveKeyBtn" type="button">Save Key</button>
-      <span class="meta">Stored in localStorage only</span>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <div class="card-head">
-          <h2>Raw Client Notes / Requirements</h2>
-          <span class="pill">Zero Cost</span>
-        </div>
-        <div class="card-body">
-          <textarea id="notesInput" placeholder="Paste WhatsApp notes, meeting bullets, or client brief…&#10;&#10;Example:&#10;- Customers need to track orders live on mobile&#10;- Admin dashboard should export monthly Excel invoices&#10;- Send Slack alert when delivery is delayed over 2 hours"></textarea>
-          <div class="row">
-            <button id="voiceBtn" type="button" title="Dictate client notes using browser microphone">🎤 Voice Note</button>
-            <select id="voiceLang" style="padding:6px 8px;font-size:12px;">
-              <option value="en-US">EN</option>
-              <option value="ar-EG">AR (مصر)</option>
-            </select>
-            <button id="sampleBtn" type="button">Load Sample Brief</button>
-            <button id="clearBtn" type="button">Clear</button>
-          </div>
-          <div class="row">
-            <button id="localGenBtn" type="button" style="flex:1;">Generate Locally (Free · No Key)</button>
-            <button id="aiGenBtn" class="primary" type="button" style="flex:1;">Generate with Gemini 2.5</button>
-          </div>
-          <p class="meta">Part of the <strong>FETO</strong> suite — Fast, Engineered, Turnkey, Orchestrated. Exports cleanly to <strong>Odoo</strong>, <strong>Jira</strong>, and <strong>pmfetoai</strong>.</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div class="tabs">
-            <button class="tab active" data-tab="prd" type="button">PRD</button>
-            <button class="tab" data-tab="stories" type="button">User Stories</button>
-            <button class="tab" data-tab="tasks" type="button">Sprint Tasks</button>
-          </div>
-          <div class="row">
-            <button id="copyBtn" type="button">Copy MD</button>
-            <button id="csvBtn" type="button">Export CSV</button>
-            <button id="pushModalBtn" type="button">Push Odoo / Jira</button>
-          </div>
-        </div>
-        <div class="card-body" id="outputArea">
-          <div class="empty">Paste client notes and generate your PRD, User Stories, and Sprint Tasks.</div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Odoo / Jira Push & Payload Export Modal -->
-  <div id="pushModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;padding:16px;">
-    <div class="card" style="width:100%;max-width:680px;max-height:88vh;overflow-y:auto;">
-      <div class="card-head">
-        <h2>Export / Push Tasks to Odoo or Jira</h2>
-        <button id="closePushBtn" type="button">Close</button>
-      </div>
-      <div class="card-body">
+  <div class="grid">
+    <!-- Input panel -->
+    <section class="card">
+      <div class="card-title">
+        <span id="tInHdr">كلام العميل</span>
         <div class="row">
-          <button id="targetOdooBtn" class="tab active" type="button">Odoo (JSON-RPC)</button>
-          <button id="targetJiraBtn" class="tab" type="button">Jira (REST v3)</button>
-          <button id="copyPayloadBtn" type="button" style="margin-left:auto;">Copy Payload</button>
-          <button id="downloadPayloadBtn" class="primary" type="button">Download JSON</button>
+          <button id="pDelivery" class="ghost" type="button">متجر وتوصيل</button>
+          <button id="pClinic" class="ghost" type="button">عيادة وحجوزات</button>
+          <button id="pEn" class="ghost" type="button">EN SaaS</button>
         </div>
-        <p class="meta">Zero-backend integration: copy the ready-to-send payload or download JSON to push directly into your Odoo <code>project.task</code> or Jira backlog (no credentials ever leave your browser).</p>
-        <pre class="out" id="pushPayloadPreview" style="max-height:360px;"></pre>
       </div>
-    </div>
+
+      <input id="projInput" type="text" placeholder="اسم المشروع (مثلاً: تطبيق طلبات)" />
+      <textarea id="notesInput" class="mt8" placeholder="اكتب أو الصق رسالة واتساب من العميل أو نقط الاجتماع..."></textarea>
+
+      <div class="row mt8">
+        <button id="voiceBtn" type="button">🎤 سجّل بصوتك</button>
+        <select id="voiceLang" style="width:auto;padding:7px 9px">
+          <option value="ar-EG">مصري</option>
+          <option value="en-US">EN</option>
+        </select>
+        <button id="clearBtn" class="ghost" type="button">مسح</button>
+      </div>
+      <div class="row mt10">
+        <button id="genBtn" class="primary" type="button" style="flex:1">طلّع المتطلبات والمهام</button>
+        <button id="genAiBtn" type="button">بـ Gemini</button>
+      </div>
+
+      <details>
+        <summary id="tAdvHdr">إعدادات إضافية (اختياري)</summary>
+        <div class="mt8">
+          <label class="muted" for="apiKey" id="tKeyLbl">مفتاح Gemini (لو حابب صياغة أعمق)</label>
+          <div class="row mt8" style="flex-wrap:nowrap">
+            <input id="apiKey" type="password" placeholder="AIza..." style="direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12px" />
+            <button id="saveKeyBtn" type="button">حفظ</button>
+          </div>
+          <div class="muted mt8" id="keyStatus">شغالة عادي ومجانية بالكامل بدون مفتاح.</div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Output panel -->
+    <section class="card">
+      <div class="card-title">
+        <div class="row">
+          <button class="tab active" data-tab="tasks" type="button" id="tabTasks">المهام</button>
+          <button class="tab" data-tab="stories" type="button" id="tabStories">قصص المستخدم</button>
+          <button class="tab" data-tab="prd" type="button" id="tabPrd">ملخص PRD</button>
+        </div>
+        <div class="row">
+          <button id="copyBtn" type="button">نسخ</button>
+          <button id="csvBtn" type="button">تحميل CSV</button>
+          <button id="pushBtn" class="primary" type="button">Odoo / Jira</button>
+        </div>
+      </div>
+
+      <div id="outArea"></div>
+    </section>
   </div>
 
+  <footer>
+    FETO · <a href="https://github.com/Nehalkamal7/FETO-Spec" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://nehalkamal7.github.io/FETO-QA/" target="_blank" rel="noopener">FETO-QA</a> ·
+    <a href="https://nehalkamal7.github.io/FETO-RAG/" target="_blank" rel="noopener">FETO-RAG</a>
+  </footer>
+</div>
+
+<!-- Export modal -->
+<div class="modal-bg" id="pushModal">
+  <div class="modal">
+    <div class="card-title">
+      <span id="tModHdr">تصدير المهام لـ Odoo أو Jira</span>
+      <button id="closeModBtn" type="button">إغلاق</button>
+    </div>
+    <div class="row">
+      <button id="mOdoo" class="tab active" type="button">Odoo JSON-RPC</button>
+      <button id="mJira" class="tab" type="button">Jira REST v3</button>
+      <button id="copyPayBtn" type="button">نسخ الكود</button>
+      <button id="dlPayBtn" class="primary" type="button">تحميل JSON</button>
+    </div>
+    <p class="muted mt8" id="tModNote">انسخ الـ JSON أو حمّله وابعته على نظامك مباشرة — مفيش أي بيانات بتتخزن عندنا.</p>
+    <pre class="ltr mt8" id="payBox"></pre>
+  </div>
+</div>
+
 <script>
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-const SAMPLE_NOTES = `Client wants an automated order tracking & support portal for regional deliveries.
-- Customers must be able to track shipments in real time using their order ID or phone number.
-- Operations admins need a web dashboard to update delivery status and assign drivers.
-- Export monthly delivery KPIs and invoices to Excel/CSV for finance.
-- Send automated Slack or WhatsApp alert whenever a shipment is delayed more than 2 hours.
-- Support both Arabic (RTL) and English (LTR) interfaces across mobile and desktop.`;
-
-let specData = null;
-let activeTab = 'prd';
-
-window.addEventListener('DOMContentLoaded', () => {
-  const k = localStorage.getItem('feto_spec_gemini_key');
-  if (k) $('apiKey').value = k;
-  if (localStorage.getItem('feto_spec_theme') === 'dark') {
-    document.documentElement.classList.add('dark');
-    $('themeBtn').textContent = 'Light';
+const PRESETS = {
+  delivery: {
+    proj: 'تطبيق طلبات وتوصيل',
+    notes: `العميل عايز يطلّع تطبيق وموقع بسيط لطلبات التوصيل:
+- العميل يدخل برقم الموبايل ويتابع الأوردر بتاعه خطوة بخطوة.
+- الأدمن يعدّل حالة الطلب (جديد، بيتجهز، في الطريق، وصل) ويعيّن المندوب.
+- شاشة تطلع تقرير المبيعات والعمولات آخر الشهر وتتصدر إكسل.
+- يبعت تنبيه واتساب أو إيميل لما الأوردر يتأخر أكتر من ساعتين.
+- الموقع يشتغل عربي وإنجليزي وكويس على الموبايل.`
+  },
+  clinic: {
+    proj: 'نظام حجز عيادة',
+    notes: `دكتور عايز ينظم مواعيد العيادة بدل الشغل بالورقة:
+- المريض يختار التخصص والدكتور والميعاد الفاضي ويحجز أونلاين.
+- رسالة تذكير قبل الكشف بيوم عشان الناس متنساش الميعاد.
+- ملف بسيط لكل مريض فيه الزيارات القديمة والروشتات.
+- حسابات اليومية والمدفوعات كاش أو فودافون كاش.`
+  },
+  en: {
+    proj: 'Client Reporting Portal',
+    notes: `Client needs a lightweight weekly reporting portal:
+- Workspace admins sign in with role-based permissions.
+- Upload CSV invoices and auto-generate monthly KPI summaries.
+- Send Slack alert if any delivery milestone slips past due date.
+- Export clean PDF/CSV reports for stakeholders.`
   }
-});
+};
 
-$('themeBtn').addEventListener('click', () => {
-  const dark = document.documentElement.classList.toggle('dark');
-  $('themeBtn').textContent = dark ? 'Light' : 'Dark';
-  localStorage.setItem('feto_spec_theme', dark ? 'dark' : 'light');
-});
-
-$('saveKeyBtn').addEventListener('click', () => {
-  const v = $('apiKey').value.trim();
-  if (v) localStorage.setItem('feto_spec_gemini_key', v);
-  else localStorage.removeItem('feto_spec_gemini_key');
-  $('statusPill').textContent = v ? 'Key Saved' : 'Key Cleared';
-});
-
-$('sampleBtn').addEventListener('click', () => {
-  $('projectName').value = 'Regional Delivery Tracking Portal';
-  $('notesInput').value = SAMPLE_NOTES;
-});
-
-$('clearBtn').addEventListener('click', () => {
-  $('notesInput').value = '';
-  specData = null;
-  $('outputArea').innerHTML = '<div class="empty">Cleared. Paste client notes to start.</div>';
-  $('statusPill').textContent = 'Ready · Offline';
-});
-
-function escapeHtml(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-}
-
-function inferRole(line) {
-  if (/admin|ops|manager|dashboard|finance/i.test(line)) return 'operations admin';
-  if (/customer|user|client|buyer/i.test(line)) return 'customer';
-  if (/driver|agent|staff/i.test(line)) return 'field driver';
-  return 'team member';
-}
-
-function inferPriority(line) {
-  if (/must|critical|real[- ]time|security|alert|delay|payment/i.test(line)) return 'High';
-  if (/export|report|arabic|rtl|dashboard/i.test(line)) return 'Medium';
-  return 'Medium';
-}
-
-function buildLocalSpec(project, notes) {
-  const lines = notes
-    .split(/\n+/)
-    .map(l => l.replace(/^[-*•\d.)\s]+/, '').trim())
-    .filter(l => l.length > 8);
-
-  const reqs = lines.length ? lines : ['Deliver core workflow requested in client brief.'];
-  const summary = reqs[0];
-  const stories = reqs.map((r, i) => {
-    const role = inferRole(r);
-    const cleaned = r.replace(/\.$/, '');
-    return {
-      id: `US-${String(i + 1).padStart(2, '0')}`,
-      role,
-      story: `As a ${role}, I want to ${cleaned.charAt(0).toLowerCase() + cleaned.slice(1)}, so that workflows stay fast, reliable, and traceable.`,
-      criteria: [
-        `Given a valid ${role} session, when the feature is triggered, then the expected outcome completes without errors.`,
-        `Given invalid or missing input, when submitted, then a clear validation message is shown.`,
-      ],
-    };
-  });
-
-  const tasks = reqs.flatMap((r, i) => {
-    const prio = inferPriority(r);
-    const cleanLine = r.replace(/\.$/, '').trim();
-    const shortTitle = cleanLine.length <= 92 ? cleanLine : cleanLine.slice(0, 92).replace(/\s+\S*$/, '') + '…';
-    return [
-      { id: `T-${i * 2 + 1}`, title: `Design & implement: ${shortTitle}`, area: /api|export|alert|track/i.test(r) ? 'Backend' : 'Frontend', priority: prio, estimate: '1d', status: 'todo' },
-      { id: `T-${i * 2 + 2}`, title: `QA verify & document: ${shortTitle}`, area: 'QA', priority: 'Medium', estimate: '0.5d', status: 'todo' },
-    ];
-  });
-
-  return {
-    project: project || 'Untitled Initiative',
-    prd: `# PRD — ${project || 'Untitled Initiative'}
-
-## 1. Problem Statement
-${summary}
-
-## 2. Goals & Scope
-${reqs.map(r => `- ${r}`).join('\n')}
-
-## 3. Non-Goals (v1)
-- Avoid unrequested third-party paid SaaS dependencies; prefer free-tier or local-first options.
-- Defer advanced analytics until core v1 acceptance criteria pass QA.
-
-## 4. Success Metrics
-- 100% of High-priority user stories pass automated/manual QA acceptance criteria.
-- Zero critical regressions at release handoff.`,
-    stories,
-    tasks,
-  };
-}
-
-function renderOutput() {
-  if (!specData) return;
-  const area = $('outputArea');
-  if (activeTab === 'prd') {
-    area.innerHTML = `<pre class="out">${escapeHtml(specData.prd)}</pre>`;
-  } else if (activeTab === 'stories') {
-    const md = specData.stories.map(s => `### ${s.id} (${s.role})\n${s.story}\n${s.criteria.map(c => `- [ ] ${c}`).join('\n')}`).join('\n\n');
-    area.innerHTML = `<pre class="out">${escapeHtml(md)}</pre>`;
-  } else {
-    area.innerHTML = `
-      <div style="overflow-x:auto;max-height:410px;border:1px solid var(--line);border-radius:8px;">
-        <table>
-          <thead><tr><th>ID</th><th>Task Title</th><th>Area</th><th>Priority</th><th>Est.</th></tr></thead>
-          <tbody>
-            ${specData.tasks.map(t => `
-              <tr>
-                <td style="font-family:var(--mono);color:var(--subtle);white-space:nowrap;">${escapeHtml(t.id)}</td>
-                <td>${escapeHtml(t.title)}</td>
-                <td><span class="pill">${escapeHtml(t.area)}</span></td>
-                <td>${escapeHtml(t.priority)}</td>
-                <td style="font-family:var(--mono);">${escapeHtml(t.estimate)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>`;
+const I18N = {
+  ar: {
+    dir:'rtl', langBtn:'EN', themeL:'داكن', themeD:'فاتح',
+    sub:'حوّل رسالة العميل أو ملاحظات الاجتماع لمتطلبات ومهام جاهزة لـ Odoo وJira',
+    inHdr:'كلام العميل', pDel:'متجر وتوصيل', pCli:'عيادة وحجوزات', pEn:'EN SaaS',
+    projPh:'اسم المشروع (مثلاً: تطبيق طلبات)', notesPh:'اكتب أو الصق رسالة واتساب من العميل أو نقط الاجتماع...',
+    voice:'🎤 سجّل بصوتك', clear:'مسح', gen:'طلّع المتطلبات والمهام', genAi:'بـ Gemini',
+    adv:'إعدادات إضافية (اختياري)', keyLbl:'مفتاح Gemini (لو حابب صياغة أعمق)',
+    save:'حفظ', keyEmpty:'شغالة عادي ومجانية بالكامل بدون مفتاح.', keySaved:'اتحفظ في متصفحك فقط.',
+    tabTasks:'المهام', tabStories:'قصص المستخدم', tabPrd:'ملخص PRD',
+    copy:'نسخ', copied:'اتنسخ ✓', csv:'تحميل CSV', push:'Odoo / Jira',
+    addTask:'+ مهمة جديدة', thTask:'المهمة', thArea:'الجزء', thPrio:'الأهمية', thEst:'الوقت',
+    modHdr:'تصدير المهام لـ Odoo أو Jira', close:'إغلاق', copyPay:'نسخ الكود', dlPay:'تحميل JSON',
+    modNote:'انسخ الـ JSON أو حمّله وابعته على نظامك مباشرة — مفيش أي بيانات بتتخزن عندنا.',
+    empty:'اكتب نقط العميل واضغط «طلّع المتطلبات والمهام».'
+  },
+  en: {
+    dir:'ltr', langBtn:'عربي', themeL:'Dark', themeD:'Light',
+    sub:'Turn raw client messages or meeting notes into tasks ready for Odoo & Jira',
+    inHdr:'Client notes', pDel:'Delivery app', pCli:'Clinic booking', pEn:'EN SaaS',
+    projPh:'Project name (e.g. Delivery Portal)', notesPh:'Paste WhatsApp notes or meeting bullets...',
+    voice:'🎤 Voice note', clear:'Clear', gen:'Build spec & tasks', genAi:'With Gemini',
+    adv:'More options', keyLbl:'Gemini API key (optional)',
+    save:'Save', keyEmpty:'Works free offline with no key needed.', keySaved:'Saved locally in your browser.',
+    tabTasks:'Tasks', tabStories:'User stories', tabPrd:'PRD summary',
+    copy:'Copy', copied:'Copied ✓', csv:'Export CSV', push:'Odoo / Jira',
+    addTask:'+ Add task', thTask:'Task', thArea:'Area', thPrio:'Priority', thEst:'Est.',
+    modHdr:'Export tasks to Odoo or Jira', close:'Close', copyPay:'Copy JSON', dlPay:'Download JSON',
+    modNote:'Copy or download the ready JSON payload — nothing leaves your browser.',
+    empty:'Paste client notes and click "Build spec & tasks".'
   }
+};
+
+let lang = 'ar';
+let activeTab = 'tasks';
+let payTarget = 'odoo';
+let data = null;
+
+function parseBullets(text) {
+  return text.split(/\n+/)
+    .map(l => l.replace(/^[\s\-\*•\d\.\)]+/, '').trim())
+    .filter(l => l.length >= 6);
 }
+function isArabic(s) { return (s.match(/[\u0600-\u06FF]/g)||[]).length >= 6; }
 
-document.querySelectorAll('.tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeTab = btn.dataset.tab;
-    renderOutput();
-  });
-});
-
-$('localGenBtn').addEventListener('click', () => {
-  const notes = $('notesInput').value.trim();
-  if (!notes) {
-    $('notesInput').value = SAMPLE_NOTES;
-  }
-  specData = buildLocalSpec($('projectName').value.trim(), $('notesInput').value.trim());
-  $('statusPill').textContent = `Generated · ${specData.tasks.length} tasks (Local)`;
-  renderOutput();
-});
-
-$('aiGenBtn').addEventListener('click', async () => {
-  const notes = $('notesInput').value.trim();
-  const key = $('apiKey').value.trim() || localStorage.getItem('feto_spec_gemini_key');
-  if (!notes) return alert('Paste client notes first.');
-  if (!key) return alert('Enter a Gemini API key or click "Generate Locally (Free · No Key)".');
-
-  $('statusPill').textContent = 'Generating via Gemini…';
-  const prompt = `You are a Principal Technical PM. Convert the client brief into strictly valid JSON (no markdown fences) with keys:
-- "project": string
-- "prd": markdown string (Problem, Goals, Non-Goals, Success Metrics)
-- "stories": array of { "id": "US-01", "role": string, "story": string, "criteria": [string] }
-- "tasks": array of { "id": "T-1", "title": string, "area": "Frontend"|"Backend"|"QA"|"DevOps", "priority": "High"|"Medium"|"Low", "estimate": string, "status": "todo" }
-
-Project: ${$('projectName').value.trim() || 'New Project'}
-Brief:\n${notes}`;
-
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json' }
-      })
+function buildLocal(proj, notes) {
+  const bullets = parseBullets(notes);
+  const ar = isArabic(notes);
+  const tasks = [];
+  bullets.forEach((b, i) => {
+    const low = b.toLowerCase();
+    const isUi = /موبايل|واجهة|شاشة|عربي|rtl|إنجليزي|dashboard|portal|ui|mobile|web/.test(low);
+    const isQa = /اختبار|تيست|مراجعة|test|qa|verify/.test(low);
+    const isHi = /دفع|فلوس|أمان|صلاحيات|تنبيه|واتساب|تأخر|مباشر|فوراً|slack|alert|auth|role|security|real/.test(low);
+    const num = String(i + 1).padStart(2, '0');
+    tasks.push({
+      id: `T-${num}`,
+      title: b,
+      area: isQa ? 'QA' : (isUi ? 'Frontend' : 'Backend'),
+      priority: isHi ? 'High' : 'Medium',
+      estimate: b.length > 75 ? '2d' : '1d'
     });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error.message);
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    specData = JSON.parse(cleaned);
-    $('statusPill').textContent = `Generated · ${specData.tasks?.length || 0} tasks (Gemini)`;
-    renderOutput();
-  } catch (err) {
-    $('statusPill').textContent = 'AI Error';
-    $('outputArea').innerHTML = `<div class="empty" style="color:#dc2626;">${escapeHtml(err.message)}</div>`;
-  }
-});
-
-$('copyBtn').addEventListener('click', async () => {
-  if (!specData) return;
-  const full = `${specData.prd}\n\n## User Stories\n${specData.stories.map(s => `- **${s.id}**: ${s.story}\n${s.criteria.map(c => `  - [ ] ${c}`).join('\n')}`).join('\n')}\n\n## Sprint Tasks\n${specData.tasks.map(t => `- [${t.id}] (${t.area} · ${t.priority} · ${t.estimate}) ${t.title}`).join('\n')}`;
-  await navigator.clipboard.writeText(full).catch(() => {});
-  $('statusPill').textContent = 'Copied Markdown';
-});
-
-$('csvBtn').addEventListener('click', () => {
-  if (!specData?.tasks?.length) return;
-  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [
-    ['ID', 'Title', 'Area', 'Priority', 'Estimate', 'Status', 'Project'].map(esc).join(','),
-    ...specData.tasks.map(t => [t.id, t.title, t.area, t.priority, t.estimate, t.status || 'todo', specData.project].map(esc).join(','))
-  ].join('\n');
-  const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `feto-spec-tasks.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-// Voice Note Dictation (Free native Web Speech API — EN & AR)
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition = null;
-let recording = false;
-
-$('voiceBtn').addEventListener('click', () => {
-  if (!SpeechRecognition) {
-    $('statusPill').textContent = 'Voice not supported in this browser';
-    return;
-  }
-  if (recording && recognition) {
-    recognition.stop();
-    return;
-  }
-  recognition = new SpeechRecognition();
-  recognition.lang = $('voiceLang').value;
-  recognition.continuous = true;
-  recognition.interimResults = false;
-  recognition.onstart = () => {
-    recording = true;
-    $('voiceBtn').textContent = '⏹ Stop';
-    $('statusPill').textContent = 'Listening…';
-  };
-  recognition.onresult = (event) => {
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      if (event.results[i].isFinal) {
-        const chunk = event.results[i][0].transcript.trim();
-        if (chunk) $('notesInput').value += ($('notesInput').value ? '\n- ' : '- ') + chunk;
-      }
-    }
-  };
-  recognition.onerror = (e) => {
-    $('statusPill').textContent = `Voice error: ${e.error}`;
-  };
-  recognition.onend = () => {
-    recording = false;
-    $('voiceBtn').textContent = '🎤 Voice Note';
-    if ($('statusPill').textContent === 'Listening…') $('statusPill').textContent = 'Ready · Offline';
-  };
-  recognition.start();
-});
-
-// Odoo JSON-RPC / Jira REST v3 Payload Generator Modal
-let pushTarget = 'odoo';
-function buildOdooPayload() {
-  const tasks = specData?.tasks || [];
-  return {
-    jsonrpc: "2.0",
-    method: "call",
-    params: {
-      service: "object",
-      method: "execute_kw",
-      args: ["<ODOO_DB>", "<UID>", "<API_KEY>", "project.task", "create", [
-        tasks.map(t => ({
-          name: `[${t.id}] ${t.title}`,
-          description: `Project: ${specData?.project || ''}\nArea: ${t.area}\nEstimate: ${t.estimate}`,
-          priority: t.priority === 'High' ? '1' : '0'
-        }))
-      ]]
-    }
-  };
+  });
+  const stories = bullets.map((b, i) => ({
+    id: `US-${String(i + 1).padStart(2, '0')}`,
+    text: ar ? `كمستخدم، أريد: ${b}` : `As a user, I want to ${b.charAt(0).toLowerCase() + b.slice(1)}`,
+    ac: ar
+      ? ['الشاشة تشتغل مظبوط على الموبايل واللاب.', 'لو فيه بيانات ناقصة أو خطأ تظهر رسالة واضحة.', 'البيانات تتحفظ وتظهر صح بعد الريفريش.']
+      : ['Works cleanly on desktop and mobile.', 'Validation errors are clear on invalid input.', 'Data persists properly across reload.']
+  }));
+  const prd = ar
+    ? `# ${proj}\n\n## المشكلة والهدف\n${bullets[0] || ''}\n\n## اللي هنعمله في النسخة الأولى\n${bullets.map(b => `- ${b}`).join('\n')}\n\n## خارج النطاق دلوقتي\n- تقارير متقدمة أو تكاملات مش مطلوبة في المرحلة الأولى.\n- أي اشتراكات مدفوعة مش ضرورية.\n\n## إزاي نقيس النجاح؟\n- كل المهام ذات الأولوية العالية تخلص وتعدي اختبار QA.\n- العميل يقدر يستخدم النظام بسهولة من أول تجربة.`
+    : `# ${proj}\n\n## Problem & Goal\n${bullets[0] || ''}\n\n## v1 Scope\n${bullets.map(b => `- ${b}`).join('\n')}\n\n## Out of scope for now\n- Unrequested paid third-party tools.\n- Nice-to-have analytics until v1 ships.\n\n## Success criteria\n- All High-priority tasks pass QA.\n- Zero blocking errors on core flows.`;
+  return { project: proj, tasks, stories, prd };
 }
-function buildJiraPayload() {
-  const tasks = specData?.tasks || [];
+
+function renderOut() {
+  const t = I18N[lang];
+  if (!data || !data.tasks.length) {
+    $('outArea').innerHTML = `<div class="muted" style="padding:28px;text-align:center">${esc(t.empty)}</div>`;
+    return;
+  }
+  if (activeTab === 'tasks') {
+    $('outArea').innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>${esc(t.thTask)}</th><th>${esc(t.thArea)}</th><th>${esc(t.thPrio)}</th><th>${esc(t.thEst)}</th><th></th></tr></thead>
+        <tbody>
+          ${data.tasks.map((tk, i) => `
+            <tr>
+              <td class="muted" style="white-space:nowrap">${esc(tk.id)}</td>
+              <td><div contenteditable="true" class="td-input" style="white-space:normal;line-height:1.45;min-width:190px;" data-edit="title" data-i="${i}">${esc(tk.title)}</div></td>
+              <td>
+                <select class="prio-sel" data-edit="area" data-i="${i}">
+                  <option ${tk.area==='Backend'?'selected':''}>Backend</option>
+                  <option ${tk.area==='Frontend'?'selected':''}>Frontend</option>
+                  <option ${tk.area==='QA'?'selected':''}>QA</option>
+                </select>
+              </td>
+              <td>
+                <select class="prio-sel" data-edit="priority" data-i="${i}">
+                  <option ${tk.priority==='High'?'selected':''}>High</option>
+                  <option ${tk.priority==='Medium'?'selected':''}>Medium</option>
+                  <option ${tk.priority==='Low'?'selected':''}>Low</option>
+                </select>
+              </td>
+              <td><input class="td-input" value="${esc(tk.estimate)}" data-edit="estimate" data-i="${i}" style="width:52px" /></td>
+              <td><button class="ghost" type="button" data-del="${i}">✕</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>
+      <div class="row mt8 between">
+        <button id="addTaskBtn" type="button">${esc(t.addTask)}</button>
+        <span class="muted">${data.tasks.length} ${lang==='ar'?'مهمة':'task(s)'}</span>
+      </div>`;
+    $('outArea').querySelectorAll('[data-edit]').forEach(el => {
+      el.onchange = el.oninput = () => {
+        const val = el.tagName === 'DIV' ? el.innerText.trim() : el.value;
+        data.tasks[Number(el.dataset.i)][el.dataset.edit] = val;
+        saveState();
+      };
+    });
+    $('outArea').querySelectorAll('[data-del]').forEach(el => {
+      el.onclick = () => { data.tasks.splice(Number(el.dataset.del), 1); saveState(); renderOut(); };
+    });
+    $('addTaskBtn').onclick = () => {
+      data.tasks.push({ id:`T-${String(data.tasks.length+1).padStart(2,'0')}`, title: lang==='ar'?'مهمة جديدة':'New task', area:'Backend', priority:'Medium', estimate:'1d' });
+      saveState(); renderOut();
+    };
+  } else if (activeTab === 'stories') {
+    $('outArea').innerHTML = data.stories.map(s => `
+      <div class="story">
+        <div><strong>${esc(s.id)}:</strong> ${esc(s.text)}</div>
+        <ul>${s.ac.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+      </div>`).join('');
+  } else {
+    $('outArea').innerHTML = `<pre>${esc(data.prd)}</pre>`;
+  }
+}
+
+function getMarkdown() {
+  if (!data) return '';
+  if (activeTab === 'prd') return data.prd;
+  if (activeTab === 'stories') return data.stories.map(s => `### ${s.id}\n${s.text}\n${s.ac.map(a=>`- [ ] ${a}`).join('\n')}`).join('\n\n');
+  return data.tasks.map(t => `- [${t.id}] (${t.area} · ${t.priority} · ${t.estimate}) ${t.title}`).join('\n');
+}
+function getPayload() {
+  const tasks = data?.tasks || [];
+  if (payTarget === 'odoo') {
+    return {
+      jsonrpc: '2.0', method: 'call',
+      params: {
+        service: 'object', method: 'execute_kw',
+        args: ['<ODOO_DB>', '<UID>', '<API_KEY>', 'project.task', 'create', [
+          tasks.map(t => ({ name: `[${t.id}] ${t.title}`, description: `Project: ${data?.project||''} | Area: ${t.area} | Est: ${t.estimate}` }))
+        ]]
+      }
+    };
+  }
   return {
     issueUpdates: tasks.map(t => ({
       fields: {
-        project: { key: "<JIRA_PROJECT_KEY>" },
+        project: { key: '<JIRA_KEY>' },
         summary: `[${t.id}] ${t.title}`,
-        issuetype: { name: "Task" },
-        priority: { name: t.priority === 'High' ? 'High' : 'Medium' },
-        labels: ["feto-spec", t.area.toLowerCase()],
-        description: {
-          type: "doc",
-          version: 1,
-          content: [{ type: "paragraph", content: [{ type: "text", text: `Project: ${specData?.project || ''} · Estimate: ${t.estimate}` }] }]
-        }
+        issuetype: { name: 'Task' },
+        priority: { name: t.priority },
+        labels: ['feto-spec', t.area.toLowerCase()]
       }
     }))
   };
 }
-function renderPushPreview() {
-  const payload = pushTarget === 'odoo' ? buildOdooPayload() : buildJiraPayload();
-  $('pushPayloadPreview').textContent = JSON.stringify(payload, null, 2);
+function saveState() {
+  localStorage.setItem('feto_spec_v2', JSON.stringify({ proj:$('projInput').value, notes:$('notesInput').value, data }));
 }
-$('pushModalBtn').addEventListener('click', () => {
-  if (!specData?.tasks?.length) {
-    $('notesInput').value = $('notesInput').value.trim() || SAMPLE_NOTES;
-    specData = buildLocalSpec($('projectName').value.trim(), $('notesInput').value.trim());
-    renderOutput();
-  }
-  renderPushPreview();
-  $('pushModal').style.display = 'flex';
-});
-$('closePushBtn').addEventListener('click', () => { $('pushModal').style.display = 'none'; });
-$('pushModal').addEventListener('click', (e) => { if (e.target === $('pushModal')) $('pushModal').style.display = 'none'; });
-$('targetOdooBtn').addEventListener('click', () => {
-  pushTarget = 'odoo';
-  $('targetOdooBtn').classList.add('active');
-  $('targetJiraBtn').classList.remove('active');
-  renderPushPreview();
-});
-$('targetJiraBtn').addEventListener('click', () => {
-  pushTarget = 'jira';
-  $('targetJiraBtn').classList.add('active');
-  $('targetOdooBtn').classList.remove('active');
-  renderPushPreview();
-});
-$('copyPayloadBtn').addEventListener('click', async () => {
-  await navigator.clipboard.writeText($('pushPayloadPreview').textContent).catch(() => {});
-  $('statusPill').textContent = `Copied ${pushTarget.toUpperCase()} payload`;
-});
-$('downloadPayloadBtn').addEventListener('click', () => {
-  const blob = new Blob([$('pushPayloadPreview').textContent], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `feto-spec-${pushTarget}-payload.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
+function applyLang(l) {
+  lang = l; const t = I18N[l];
+  document.documentElement.lang = l; document.documentElement.dir = t.dir;
+  $('langBtn').textContent = t.langBtn;
+  $('themeBtn').textContent = document.documentElement.classList.contains('dark') ? t.themeD : t.themeL;
+  $('tSub').textContent = t.sub; $('tInHdr').textContent = t.inHdr;
+  $('pDelivery').textContent = t.pDel; $('pClinic').textContent = t.pCli; $('pEn').textContent = t.pEn;
+  $('projInput').placeholder = t.projPh; $('notesInput').placeholder = t.notesPh;
+  $('voiceBtn').textContent = t.voice; $('clearBtn').textContent = t.clear;
+  $('genBtn').textContent = t.gen; $('genAiBtn').textContent = t.genAi;
+  $('tAdvHdr').textContent = t.adv; $('tKeyLbl').textContent = t.keyLbl; $('saveKeyBtn').textContent = t.save;
+  $('keyStatus').textContent = $('apiKey').value.trim() ? t.keySaved : t.keyEmpty;
+  $('tabTasks').textContent = t.tabTasks; $('tabStories').textContent = t.tabStories; $('tabPrd').textContent = t.tabPrd;
+  $('copyBtn').textContent = t.copy; $('csvBtn').textContent = t.csv; $('pushBtn').textContent = t.push;
+  $('tModHdr').textContent = t.modHdr; $('closeModBtn').textContent = t.close;
+  $('copyPayBtn').textContent = t.copyPay; $('dlPayBtn').textContent = t.dlPay; $('tModNote').textContent = t.modNote;
+  renderOut();
+}
 
-// Bilingual Arabic (RTL) / English (LTR) switcher
-const SPEC_I18N = {
-  en: {
-    dir: 'ltr', btn: 'عربي', notesHdr: 'Raw Client Notes / Requirements',
-    sampleBtn: 'Load Sample Brief', clearBtn: 'Clear',
-    localBtn: 'Generate Locally (Free · No Key)', aiBtn: 'Generate with Gemini 2.5',
-    pushBtn: 'Push Odoo / Jira', copyBtn: 'Copy MD', csvBtn: 'Export CSV',
-    voiceBtn: '🎤 Voice Note', proj: 'Regional Delivery Tracking Portal',
-    notes: null
-  },
-  ar: {
-    dir: 'rtl', btn: 'EN', notesHdr: 'ملاحظات العميل / المتطلبات (عربي أو إنجليزي)',
-    sampleBtn: 'مثال عربي', clearBtn: 'مسح',
-    localBtn: 'توليد محلي (مجاني بدون مفتاح)', aiBtn: 'توليد بـ Gemini 2.5',
-    pushBtn: 'تصدير Odoo / Jira', copyBtn: 'نسخ MD', csvBtn: 'تصدير CSV',
-    voiceBtn: '🎤 ملاحظة صوتية', proj: 'بوابة متابعة الشحنات والطلبات',
-    notes: `العميل يحتاج نظام متابعة شحنات وخدمة عملاء للشحنات الإقليمية.
-- تمكين العملاء من تتبع الشحنة لحظياً برقم الطلب أو رقم الموبايل.
-- لوحة تحكم لفريق العمليات لتحديث حالة التوصيل وتعيين السائقين.
-- تصدير تقارير KPIs والفواتير الشهرية بصيغة Excel/CSV للمالية.
-- إرسال تنبيه تلقائي على Slack أو WhatsApp عند تأخر الشحنة أكثر من ساعتين.
-- دعم كامل للغتين العربية (RTL) والإنجليزية (LTR) على الموبايل والويب.`
-  }
+// Events
+$('genBtn').onclick = () => {
+  if (!$('notesInput').value.trim()) return;
+  data = buildLocal($('projInput').value.trim() || 'مشروع جديد', $('notesInput').value.trim());
+  saveState(); renderOut();
 };
-let specUiLang = 'en';
-$('uiLangBtn').addEventListener('click', () => {
-  specUiLang = specUiLang === 'en' ? 'ar' : 'en';
-  const t = SPEC_I18N[specUiLang];
-  document.documentElement.lang = specUiLang;
-  document.documentElement.dir = t.dir;
-  $('uiLangBtn').textContent = t.btn;
-  document.querySelector('.grid .card .card-head h2').textContent = t.notesHdr;
-  $('sampleBtn').textContent = t.sampleBtn;
-  $('clearBtn').textContent = t.clearBtn;
-  $('localGenBtn').textContent = t.localBtn;
-  $('aiGenBtn').textContent = t.aiBtn;
-  $('pushModalBtn').textContent = t.pushBtn;
-  $('copyBtn').textContent = t.copyBtn;
-  $('csvBtn').textContent = t.csvBtn;
-  $('voiceBtn').textContent = t.voiceBtn;
-  if (specUiLang === 'ar') {
-    $('voiceLang').value = 'ar-EG';
-    $('projectName').value = t.proj;
-    $('notesInput').value = t.notes;
-    specData = buildLocalSpec(t.proj, t.notes);
-    renderOutput();
-  } else {
-    $('voiceLang').value = 'en-US';
-  }
+$('genAiBtn').onclick = async () => {
+  const key = $('apiKey').value.trim();
+  if (!key) { $('genBtn').click(); return; }
+  const notes = $('notesInput').value.trim();
+  const proj = $('projInput').value.trim() || 'Project';
+  if (!notes) return;
+  $('genAiBtn').textContent = '...';
+  try {
+    const prompt = `Return ONLY valid JSON {"tasks":[{"id":"T-01","title":"","area":"Backend|Frontend|QA","priority":"High|Medium|Low","estimate":"1d"}],"stories":[{"id":"US-01","text":"","ac":[""]}],"prd":"markdown string"}. Keep same language as notes.\nProject: ${proj}\nNotes:\n${notes}`;
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }], generationConfig:{ responseMimeType:'application/json' } })
+    });
+    const d = await r.json();
+    const raw = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const parsed = JSON.parse(raw.replace(/^```json|```$/g,'').trim());
+    if (Array.isArray(parsed.tasks)) { data = { project: proj, ...parsed }; saveState(); renderOut(); }
+    else $('genBtn').click();
+  } catch { $('genBtn').click(); }
+  $('genAiBtn').textContent = I18N[lang].genAi;
+};
+
+document.querySelectorAll('.tab[data-tab]').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tab[data-tab]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); activeTab = b.dataset.tab; renderOut();
+  };
 });
+$('pDelivery').onclick = () => { $('projInput').value = PRESETS.delivery.proj; $('notesInput').value = PRESETS.delivery.notes; $('genBtn').click(); };
+$('pClinic').onclick = () => { $('projInput').value = PRESETS.clinic.proj; $('notesInput').value = PRESETS.clinic.notes; $('genBtn').click(); };
+$('pEn').onclick = () => { $('projInput').value = PRESETS.en.proj; $('notesInput').value = PRESETS.en.notes; $('genBtn').click(); };
+$('clearBtn').onclick = () => { $('projInput').value = ''; $('notesInput').value = ''; data = null; saveState(); renderOut(); };
+$('copyBtn').onclick = async () => { await navigator.clipboard.writeText(getMarkdown()).catch(()=>{}); $('copyBtn').textContent = I18N[lang].copied; setTimeout(()=>$('copyBtn').textContent=I18N[lang].copy, 1200); };
+$('csvBtn').onclick = () => {
+  if (!data?.tasks?.length) return;
+  const rows = [['id','title','area','priority','estimate'], ...data.tasks.map(t => [t.id, t.title, t.area, t.priority, t.estimate])];
+  const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'tasks.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('pushBtn').onclick = () => { if (!data) $('genBtn').click(); $('payBox').textContent = JSON.stringify(getPayload(), null, 2); $('pushModal').style.display = 'flex'; };
+$('closeModBtn').onclick = () => $('pushModal').style.display = 'none';
+$('pushModal').onclick = e => { if (e.target === $('pushModal')) $('pushModal').style.display = 'none'; };
+$('mOdoo').onclick = () => { payTarget='odoo'; $('mOdoo').classList.add('active'); $('mJira').classList.remove('active'); $('payBox').textContent = JSON.stringify(getPayload(), null, 2); };
+$('mJira').onclick = () => { payTarget='jira'; $('mJira').classList.add('active'); $('mOdoo').classList.remove('active'); $('payBox').textContent = JSON.stringify(getPayload(), null, 2); };
+$('copyPayBtn').onclick = async () => { await navigator.clipboard.writeText($('payBox').textContent).catch(()=>{}); $('copyPayBtn').textContent = I18N[lang].copied; setTimeout(()=>$('copyPayBtn').textContent=I18N[lang].copyPay, 1200); };
+$('dlPayBtn').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('payBox').textContent], { type:'application/json' }));
+  a.download = `feto-spec-${payTarget}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$('saveKeyBtn').onclick = () => {
+  const v = $('apiKey').value.trim();
+  if (v) localStorage.setItem('feto_spec_gemini_key', v); else localStorage.removeItem('feto_spec_gemini_key');
+  $('keyStatus').textContent = v ? I18N[lang].keySaved : I18N[lang].keyEmpty;
+};
+$('langBtn').onclick = () => applyLang(lang === 'ar' ? 'en' : 'ar');
+$('themeBtn').onclick = () => {
+  const d = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('feto_spec_theme', d ? 'dark' : 'light');
+  $('themeBtn').textContent = d ? I18N[lang].themeD : I18N[lang].themeL;
+};
+
+// Voice dictation (Web Speech API)
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+$('voiceBtn').onclick = () => {
+  if (!SR) { alert(lang==='ar'?'المتصفح مش بيدعم تسجيل الصوت — جرّب Chrome أو Edge.':'Voice dictation needs Chrome or Edge.'); return; }
+  if (listening) { rec.stop(); return; }
+  rec = new SR(); rec.lang = $('voiceLang').value; rec.continuous = true; rec.interimResults = false;
+  rec.onstart = () => { listening = true; $('voiceBtn').classList.add('rec'); $('voiceBtn').textContent = lang==='ar'?'⏹ وقّف التسجيل':'⏹ Stop'; };
+  rec.onresult = (e) => {
+    let txt = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) txt += e.results[i][0].transcript + ' ';
+    if (txt.trim()) $('notesInput').value += ($('notesInput').value.trim()?'\n- ':'- ') + txt.trim();
+  };
+  rec.onend = () => { listening = false; $('voiceBtn').classList.remove('rec'); $('voiceBtn').textContent = I18N[lang].voice; };
+  rec.start();
+};
+
+// Boot
+if (localStorage.getItem('feto_spec_theme') === 'dark') document.documentElement.classList.add('dark');
+$('apiKey').value = localStorage.getItem('feto_spec_gemini_key') || '';
+try {
+  const saved = JSON.parse(localStorage.getItem('feto_spec_v2') || 'null');
+  if (saved?.notes) { $('projInput').value = saved.proj || ''; $('notesInput').value = saved.notes; data = saved.data; }
+  else { $('projInput').value = PRESETS.delivery.proj; $('notesInput').value = PRESETS.delivery.notes; data = buildLocal(PRESETS.delivery.proj, PRESETS.delivery.notes); }
+} catch {
+  $('projInput').value = PRESETS.delivery.proj; $('notesInput').value = PRESETS.delivery.notes; data = buildLocal(PRESETS.delivery.proj, PRESETS.delivery.notes);
+}
+applyLang('ar');
 </script>
 </body>
 </html>
